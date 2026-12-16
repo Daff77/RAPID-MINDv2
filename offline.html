@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F766E">
+  <title>RAPID-MIND · Offline</title>
+
+  <style>
+    #offline-fallback-page {
+      min-height: 100vh;
+      margin: 0;
+      padding: 1px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font: 16px system-ui, sans-serif;
+    }
+
+    #offline-fallback {
+      max-width: 32rem;
+      margin: 12vh auto;
+      padding: 2rem;
+      background: white;
+      border-radius: 1rem;
+    }
+
+    #offline-fallback h1 {
+      color: #0f766e;
+      font-size: 1.4rem;
+    }
+
+    #offline-fallback h2 {
+      font-size: 1.2rem;
+    }
+
+    #offline-fallback p {
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="offline-fallback-page">
+    <main id="offline-fallback">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <img src="/logo.png?v=3" alt="RAPID-MIND Logo" style="width: 36px; height: 36px; object-fit: contain;">
+        <h1 style="margin: 0; color: #0f766e; font-size: 1.4rem;">RAPID-MIND</h1>
+      </div>
+
+      <section id="offline-state">
+        <p id="offline-checking-text">Memeriksa data perangkat…</p>
+      </section>
+
+      <p>
+        <a id="offline-reconnect-link" href="/relawan/home" style="color: #0f766e;">
+          Coba sambungkan kembali
+        </a>
+      </p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("rapid_mind_locale") === "en") {
+          document.documentElement.lang = "en";
+          var checking = document.getElementById("offline-checking-text");
+          if (checking) checking.textContent = "Checking device data…";
+          var reconnect = document.getElementById("offline-reconnect-link");
+          if (reconnect) reconnect.textContent = "Try reconnecting";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script type="module" src="/resources/js/offline/bootstrap.ts"></script>
+</body>
+
+</html>

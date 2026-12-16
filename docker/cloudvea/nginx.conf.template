@@ -1,0 +1,77 @@
+pid /tmp/rapid-mind-nginx.pid;
+error_log stderr;
+
+events {
+    worker_connections 256;
+}
+
+http {
+include /etc/nginx/mime.types;
+default_type application/octet-stream;
+client_body_temp_path /tmp/rapid-mind-nginx-body;
+proxy_temp_path /tmp/rapid-mind-nginx-proxy;
+fastcgi_temp_path /tmp/rapid-mind-nginx-fastcgi;
+uwsgi_temp_path /tmp/rapid-mind-nginx-uwsgi;
+scgi_temp_path /tmp/rapid-mind-nginx-scgi;
+
+map $http_upgrade $reverb_connection {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen ${PORT};
+    server_name _;
+    root /var/www/html/public;
+    index index.php;
+    charset utf-8;
+    access_log off;
+    error_log /dev/null;
+
+    location = /build/serviceWorker.js {
+        add_header Service-Worker-Allowed /;
+        add_header Cache-Control no-cache;
+        try_files $uri =404;
+    }
+
+    location = /manifest.json {
+        types { application/manifest+json json; }
+        add_header Cache-Control no-store;
+        try_files $uri /manifest.webmanifest =404;
+    }
+
+    location ~* \.webmanifest$ {
+        types { application/manifest+json webmanifest; }
+        add_header Cache-Control no-store;
+        try_files $uri =404;
+    }
+
+    location ~* \.mjs$ {
+        types { application/javascript mjs; }
+        try_files $uri =404;
+    }
+
+    location ^~ /app/ {
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $reverb_connection;
+        proxy_read_timeout 120s;
+        proxy_pass http://127.0.0.1:8081;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /index.php {
+        include /etc/nginx/fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    location ~ \.php(?:/|$) { return 404; }
+    location ~ /\. { deny all; }
+}
+}
